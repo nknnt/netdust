@@ -14,7 +14,8 @@ from entry point to architecture.<br>
 ## Official NetDust Engines
 | Engine | Platform | Based |
 | :--- | :---: | :--- |
-| **NetDust Runtime (ndr)** | macOS / Cross platform | C++/Objective-C |
+| **NetDust Runtime (ndr) - egus (Beta)** | macOS / Cross platform | C++/Objective-C |
+| **NetDust Runtime (ndr) - wayfear** | macOS / Cross platform | C++/Objective-C |
 | **Noctura - Solstice** | Windows | Uses external ndr engine via CLI |
 | **Noctura - Aurora (Legacy)** | Windows | C# .NET |
 
