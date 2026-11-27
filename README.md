@@ -12,12 +12,12 @@ from entry point to architecture.<br>
 + lib/: An assortment of third party libraries developed and distributed directly by users.
 
 ## Official NetDust Engines
-| Engine | Platform | Based |
-| :--- | :---: | :--- |
-| **NetDust Runtime (ndr) - egus (Beta)** | macOS / Cross platform | C++/Objective-C |
-| **NetDust Runtime (ndr) - wayfear** | macOS / Cross platform | C++/Objective-C |
-| **Noctura - Solstice** | Windows | Uses external ndr engine via CLI |
-| **Noctura - Aurora (Legacy)** | Windows | C# .NET |
+| Engine | Codename | Platform | Based | Status |
+| :--- | :--- | :---: | :--- | :---: |
+| **NetDust Runtime (ndr)** | egus | macOS, Linux | C++ (Obj-C++ for macOS UI) | Beta |
+| **NetDust Runtime (ndr)** | wayfear | macOS, Linux | C++ (Obj-C++ for macOS UI) | Stable |
+| **Noctura** | Solstice | Windows | C# .NET + ndr (via CLI) | Stable |
+| **Noctura** | Aurora | Windows | C# .NET | Legacy |
 
 There are other engines, but they have all been discontinued.
 
