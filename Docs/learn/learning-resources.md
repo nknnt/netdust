@@ -11,3 +11,6 @@ Here are some useful websites and tutorials to learn netdust development:
 * [NetDust Learn (nknnt.com)](https://learn.nknnt.com/entee/netdust) - Official learn web site
 * [NetDust Getting Started (github.com)](/Docs/learn/netdust-getting-started.md) - Official tutorial github docs
 * [NetDust Basic Syntax (github.com)](/Docs/learn/netdust-basic-syntax.md) - Official tutorial github docs
+* [NetDust Runtime Engines (github.com)](/Docs/runtime/engines.md) - Official runtime github docs
+* [egus Compatibility (github.com)](/Docs/runtime/egus-compatibility.md) - Official runtime github docs
+* [NI Standard Error Codes (github.com)](/Docs/runtime/standard-error-codes.md) - Official runtime github docs
