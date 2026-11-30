@@ -52,21 +52,9 @@ error[0x5SYN0020]: Cannot parse expression '"a" "b"': unexpected '"b"'
 var s = "a" + "b"
 ```
 
-### Exact engine versions in revit headers
-
-`engine ndr` checks the version of the selected engine. Headers that pin an exact version or an upper bound fail on egus:
-
-```nd
-revit:
-    engine ndr = 1.6.0        // rejected on egus (2.0.0)
-    engine ndr < 2.0          // rejected on egus (2.0.0)
-end;
-```
-```
-error[0x5RVT0001]: this script requires ndr = 1.6.0, but this is ndr 2.0.0
-```
-
-**Fix:** use a lower bound, for example `engine ndr >= 1.5.0`.
+> [!NOTE]
+> The runtime version is `2.0.0` on both engines, so a revit header that pins `engine ndr = 1.6.0` or `engine ndr < 2.0` stops on **both** engines.
+> This is a runtime release change, not an egus difference. See [Revit Header](/Docs/runtime/engines.md#revit-header).
 
 ---
 
@@ -84,10 +72,14 @@ Update anything that matches on these codes (tests, tooling, documentation).
 | `3 +` (missing operand) | `0x5SYN0013` | `0x5SYN0020` Cannot parse expression '3 +': unexpected 'end of expression' |
 | `var a = 1 # note` (`#` after code) | `0x5SYN0008` | `0x5SYN0020` unexpected character '#' |
 | `"abc" - 1` | `0x5SYN0008` Unterminated string literal | `0x5RUN0011` Cannot do arithmetic on a non-numeric operand |
+| `10px` (letters after a number) | `0x5SYN0008` String literal missing double quotes or undefined identifier | `0x5SYN0020` Invalid number literal '10px' |
 | `else:` with no `if` before it | no error | `0x5SYN0019` 'else' without a matching 'if' right before it. |
 
 > [!TIP]
 > `#` comments still work on their own line. Only `#` after code on the same line is rejected — use `//` there.
+
+The message of `0x5RUN0004` also changed on egus, because rooms can now see their file's globals:
+`Undefined variable 'x' in room 'r' (a room sees its own variables and the global variables of its file).`
 
 ---
 
@@ -102,6 +94,7 @@ These were errors or wrong output on wayfear and run as expected on egus.
 | `"v={a + 1}"` | error | prints `v={a + 1}` as written. Interpolation only replaces `{name}` |
 | `_native.io_println("a=" + b)` | the line is read as an assignment | prints normally — `=` inside a string is never an assignment |
 | One-line `match` case with `call` (`"start": call f(); end;`) | the next case fails with `0x5RUN0006` case label outside of a match block | every case runs |
+| A room reads or writes a global variable of its own file | `0x5RUN0004` (only `main` sees globals) | works — see [File-scope Global Variables](/Docs/runtime/engines.md#file-scope-global-variables-egus) |
 
 ---
 
@@ -111,16 +104,17 @@ These were errors or wrong output on wayfear and run as expected on egus.
 |---|---|---|
 | Multiple errors in one run | messages are joined on one line, `note:` text sticks to the message | one error per line, notes stay separate |
 | Line number of an error inside a room | sometimes points at the line that called the room | points at the line that failed |
+| Errors without a line number (`0x5RUN0003` missing field, module and range errors) | no location | the failing line is reported |
 | Failed arithmetic in a declaration | the variable is still assigned and extra warnings follow | the variable is left unchanged, only the error is reported |
 
 ### UI callbacks
 
-Errors inside an `ntd.ui` callback room (for example from `ui.button_onclick`) behave slightly differently:
+Errors inside an `ntd.ui` callback room (for example from `ui.button_onclick`) behave differently:
 
-- wayfear keeps running the rest of the callback after an error.
-- egus stops the callback at the first error, like any other room.
-
-On both engines, callback errors are only printed in debug mode. Run UI scripts with `ndr -d` while developing them.
+| | wayfear | egus |
+|---|---|---|
+| After an error | keeps running the rest of the callback | stops the callback, like any other room |
+| Callback runs after `main` has finished (macOS event loop) | errors are only printed with `ndr -d` | errors are printed to stderr: `ndr: callback 'on_click': error[0x5RUN0011]: ...` |
 
 ---
 
@@ -131,8 +125,14 @@ These rules are true on both engines. Following them keeps a script portable:
 - Call rooms with `call` and native functions with `_native.`.
 - Close every `if` / `else` branch with its own `end;`.
 - `+` **adds** when every operand looks like a number (`"1" + "2"` is `3`). To join text that may contain only digits, put a string literal in the chain: `"" + a + b`.
-- Rooms cannot see variables declared at the top of a library file. Only `main` can see global variables. Pass values as arguments or return them.
+- On wayfear, rooms cannot see global variables (only `main` can). On egus, a room sees the globals of its own file. For code that must run on both, pass values as arguments or return them; a library that uses file-scope globals should declare `engine egus >= 2.0`.
 - Use `>=` in revit `engine` checks.
+
+Before switching, list every problem egus would report without running anything:
+
+```bash
+ndr --check main.nd
+```
 
 Checking a project on both engines:
 
