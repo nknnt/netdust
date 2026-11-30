@@ -1,23 +1,34 @@
 code start
 
-// works properly with NetDust Runtime 1.2.6 or later.
+// lilium : desktop notifications
+// uses file scope global variables (a room can read and write the globals of its own file),
+// which requires the egus engine (ndr 2.0+). on wayfear this library stops with a revit error.
+
+revit:
+    engine egus >= 2.0
+end;
 
 var lilium_title = "Lilium"
 var lilium_message = ""
 
 room notification.title(text):
     lilium_title = text
-    return lilium_title
+    return text
 end;
 
 room notification.message(text):
     lilium_message = text
-    return lilium_message
+    return text
 end;
 
 room notification.show(shouldShow):
-    if(shouldShow == "false"):
+    if (shouldShow == "false"):
         return "false"
     end;
     return _native.notify_send(lilium_title, lilium_message)
+end;
+
+// one-shot version
+room notification.send(title, message):
+    return _native.notify_send(title, message)
 end;
