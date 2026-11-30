@@ -1,6 +1,7 @@
 # egus Compatibility
 
 This document lists every known difference between the **wayfear** (1.6.0) and **egus** (2.0.0) engines, and how to update scripts that are affected.
+egus is the default engine since ndr 2.0.0, and wayfear will be removed in ndr 3.0.
 For what the engines are and how to switch, see [NetDust Runtime Engines](/Docs/runtime/engines.md).
 
 > [!NOTE]
@@ -144,6 +145,6 @@ diff wayfear.txt egus.txt
 
 ---
 
-Differences may be added or removed while egus is in beta.
+Report any difference not listed here as a bug, with the output of `ndr --version`.
 
 Last checked against ndr 1.6.0 (wayfear) and 2.0.0 (egus) (Linux).
