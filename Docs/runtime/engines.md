@@ -4,8 +4,8 @@
 
 | Engine | Engine Version | Model | Status |
 | :--- | :---: | :--- | :---: |
-| **wayfear** | 1.6.0 | Line based interpreter | Stable (default) |
-| **egus** | 2.0.0 | AST interpreter with an explicit call stack | Beta |
+| **egus** | 2.0.0+ | AST interpreter with an explicit call stack | Stable (default) |
+| **wayfear** | 1.6.0 | Line based interpreter | Deprecated — removed in ndr 3.0 |
 
 Each codename marks an execution architecture. A new codename means a new architecture; releases within a codename keep the same behavior.
 
@@ -15,18 +15,18 @@ Both engines run the same `.nd` language, use the same standard and extension li
 
 ## wayfear
 
-wayfear is the engine `ndr` has always used.
+wayfear is the engine `ndr` used up to 1.6.0. It is **deprecated** and will be removed in ndr 3.0 (see [Deprecation of wayfear](#deprecation-of-wayfear)).
 
 - The script is kept as a list of text lines.
 - Every time a line runs, it is parsed again from the raw text. A loop body that runs 100,000 times is parsed 100,000 times.
 - Control flow moves a line pointer forward and backward.
 - Values are stored as text and converted to numbers whenever arithmetic needs them.
 
-wayfear is the reference behavior for NetDust 26. If a script works on wayfear, that is the expected result.
+wayfear does not receive fixes anymore. It stays byte-for-byte compatible with ndr 1.6.0 so that existing scripts keep running while they are moved to egus.
 
 ## egus
 
-egus is a new engine built for speed and predictable parsing.
+egus is the default engine since ndr 2.0.0, built for speed and predictable parsing.
 
 - The whole script is parsed **once** into a syntax tree (AST) before it runs. Nothing is parsed again during execution.
 - Rooms and loops are tracked on an explicit stack of frames instead of a line pointer.
@@ -51,34 +51,32 @@ ndr --engine egus    tests/bench/bench.nd
 
 > [!WARNING]
 > egus is **stricter** than wayfear about malformed expressions. Some code that silently produced text on wayfear is reported as an error on egus.
-> Read [egus Compatibility](/Docs/runtime/egus-compatibility.md) before switching existing projects.
+> Run `ndr --check` on existing projects and read [egus Compatibility](/Docs/runtime/egus-compatibility.md).
 
 ---
 
 ## Selecting an Engine
 
-The engine is controlled by the `runtime.engine` setting. The value is either `wayfear` or `egus`.
+The engine is controlled by the `runtime.engine` setting. The value is `egus` (default) or `wayfear`.
 
-### 1. Save it in the global config (recommended)
-```bash
-ndr config set runtime.engine egus
-```
-Switch back with:
+### 1. Save it in the global config
 ```bash
 ndr config set runtime.engine wayfear
-# or
+```
+Go back to the default with:
+```bash
 ndr config unset runtime.engine
 ```
 
 ### 2. For a single run
 ```bash
-ndr --engine egus main.nd
-ndr --set runtime.engine=egus main.nd
+ndr --engine wayfear main.nd
+ndr --set runtime.engine=wayfear main.nd
 ```
 
 ### 3. With an environment variable
 ```bash
-NDR_RUNTIME_ENGINE=egus ndr main.nd
+NDR_RUNTIME_ENGINE=wayfear ndr main.nd
 ```
 
 The usual config precedence applies:
@@ -228,6 +226,32 @@ end;
 
 ---
 
+## Deprecation of wayfear
+
+| Release | egus | wayfear |
+|---|---|---|
+| ndr 2.0.0 | default, stable | available, deprecated |
+| ndr 2.x | default | available, deprecated |
+| ndr 3.0 | the only engine | removed |
+
+When wayfear is selected, `ndr` prints one note on stderr:
+
+```
+ndr: note: the wayfear engine (1.6.0) is deprecated and will be removed in ndr 3.0 — check scripts with 'ndr --check', then 'ndr config set runtime.engine egus'
+```
+
+Turn it off with `ndr config set runtime.wayfearNotice false`. The note is never printed in `--json` mode.
+
+Moving a project to egus:
+
+1. Run `ndr --check` on every script and library, and fix what it reports.
+2. Run the project once with `--engine egus` and compare the output with `--engine wayfear`.
+3. Read [egus Compatibility](/Docs/runtime/egus-compatibility.md) for the remaining behavior differences.
+
+After ndr 3.0, use an ndr 1.6.0 binary for scripts that still need wayfear.
+
+---
+
 ## Embedding (Hosts)
 
 Programs that embed the runtime (for example through `NetDustInterpreter`) get the engine from `RuntimeOptions::Process().engine` when the interpreter object is constructed. The public API is identical for both engines, so host code does not change.
@@ -240,7 +264,7 @@ Noctura::NetDust::RuntimeOptions::SetProcess(ro);
 Noctura::NetDust::NetDustInterpreter interpreter;   // runs on egus
 ```
 
-`interpreter.EngineName()` returns `"wayfear"` or `"egus"`.
+`interpreter.EngineName()` returns `"egus"` or `"wayfear"`. If `engine` is not set, hosts get egus. Set `ro.engine = "wayfear"` to keep the old engine.
 
 ---
 
@@ -261,4 +285,4 @@ clang++ -std=c++17 -arch x86_64 -arch arm64 -mmacosx-version-min=13.3 -O2 \
 
 ---
 
-Last checked against ndr 1.6.0 (wayfear) and 2.0.0 (egus) (Linux, macOS).
+Last checked against ndr 1.6.0 (wayfear) and 2.0.0 (egus) (Linux).
