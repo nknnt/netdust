@@ -1,5 +1,5 @@
 # NetDust
-netdust descends from revit<br>
+netdust descends from legacy revit<br>
 .nd to write, ndr to run a small scripting language.<br>
 from entry point to architecture.<br>
 [official website](https://netdust.nknnt.com)
@@ -14,10 +14,13 @@ from entry point to architecture.<br>
 ## Official NetDust Engines
 | Engine | Codename | Platform | Based | Status |
 | :--- | :--- | :---: | :--- | :---: |
-| **NetDust Runtime (ndr)** | egus | macOS, Linux | C++ (Obj-C++ for macOS UI) | Beta |
-| **NetDust Runtime (ndr)** | wayfear | macOS, Linux | C++ (Obj-C++ for macOS UI) | Stable |
+| **NetDust Runtime (ndr)** | egus | macOS, Linux | C++ (Obj-C++ for macOS UI) | Stable |
+| **NetDust Runtime (ndr)** | wayfear | macOS, Linux | C++ (Obj-C++ for macOS UI) | Deprecated |
 | **Noctura** | Solstice | Windows | C# .NET + ndr (via CLI) | Stable |
 | **Noctura** | Aurora | Windows | C# .NET | Legacy |
+
+Both ndr engines ship in a single binary. egus is the default since ndr 2.0.0; wayfear stays available with `ndr config set runtime.engine wayfear` until ndr 3.0.<br>
+See [NetDust Runtime Engines](/Docs/runtime/engines.md) and [egus Compatibility](/Docs/runtime/egus-compatibility.md).
 
 There are other engines, but they have all been discontinued.
 
