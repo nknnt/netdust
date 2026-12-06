@@ -36,22 +36,27 @@ end;
 
 // --- pure netdust
 room abs(x):
-    if (x < 0):
-        return 0 - x
+    num xv = x
+    if (xv < 0):
+        return 0 - xv
     end;
-    return x
+    return xv
 end;
 room min(a, b):
-    if (a < b):
-        return a
+    num av = a
+    num bv = b
+    if (av < bv):
+        return av
     end;
-    return b
+    return bv
 end;
 room max(a, b):
-    if (a > b):
-        return a
+    num av = a
+    num bv = b
+    if (av > bv):
+        return av
     end;
-    return b
+    return bv
 end;
 room sign(x):
     if (x > 0):
@@ -82,17 +87,19 @@ room ceil(x):
     return t
 end;
 room round(x):
-    if (x >= 0):
-        var r1 = call std.math.floor(x + 0.5)
+    num xv = x
+    if (xv >= 0):
+        var r1 = call std.math.floor(xv + 0.5)
         return r1
     end;
-    var r2 = call std.math.ceil(x - 0.5)
+    var r2 = call std.math.ceil(xv - 0.5)
     return r2
 end;
 
 // --- pure netdust: sqrt
 
-room sqrt(x):
+room sqrt(arg):
+    num x = arg
     if (x <= 0):
         return 0
     end;
@@ -142,7 +149,8 @@ room sin(x):
     return y * (1 - y2 / 6 + y4 / 120 - y6 / 5040 + y8 / 362880 - y10 / 39916800)
 end;
 room cos(x):
-    var s = call std.math.sin(x + 1.5707963267948966)
+    num xv = x
+    var s = call std.math.sin(xv + 1.5707963267948966)
     return s
 end;
 room tan(x):
@@ -152,16 +160,20 @@ room tan(x):
 end;
 
 room clamp(v, lo, hi):
-    if (v < lo):
-        return lo
+    num vv = v
+    num lov = lo
+    num hiv = hi
+    if (vv < lov):
+        return lov
     end;
-    if (v > hi):
-        return hi
+    if (vv > hiv):
+        return hiv
     end;
-    return v
+    return vv
 end;
 room lerp(a, b, t):
-    return a + (b - a) * t
+    num av = a
+    return av + (b - a) * t
 end;
 room hypot(a, b):
     var h = call std.math.sqrt(a * a + b * b)
@@ -174,7 +186,8 @@ room rad(d):
     return d * 0.017453292519943295
 end;
 room map(v, a1, b1, a2, b2):
-    return a2 + (v - a1) * (b2 - a2) / (b1 - a1)
+    num a2v = a2
+    return a2v + (v - a1) * (b2 - a2) / (b1 - a1)
 end;
 
 // factorial recommended: n <= 20 (to prevent overflow)
